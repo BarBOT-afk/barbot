@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>BarBot — Rap Line Generator</title>
+<style>
+  :root{--bg:#071029;--card:#0f172a;--accent:#ff6b6b;--text:#e6eef8}
+  body{margin:0;font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,var(--bg),#0f172a);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{width:100%;max-width:760px;background:rgba(255,255,255,0.03);padding:28px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.6);text-align:center}
+  h1{margin:0 0 10px;font-size:30px}
+  p.lead{margin:0 0 16px;opacity:0.9}
+  input[type="text"]{width:100%;padding:12px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--text);font-size:15px}
+  .controls{display:flex;gap:8px;margin-top:12px;justify-content:center}
+  button{padding:10px 14px;border-radius:8px;border:0;background:var(--accent);color:white;cursor:pointer;font-weight:700}
+  button.alt{background:transparent;border:1px solid rgba(255,255,255,0.06)}
+  .output{margin-top:18px;padding:16px;border-radius:10px;background:rgba(255,255,255,0.02);min-height:74px;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .small{font-size:13px;opacity:0.8;margin-top:10px}
+  .row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+  @media (max-width:520px){.controls{flex-direction:column} .row{flex-direction:column}}
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>BarBot</h1>
+    <p class="lead">Type a topic or vibe and BarBot will spit a rap line. Click "Another One" for a new variant.</p>
+
+    <input id="topic" type="text" placeholder="e.g. money & hustle, heartbreak, late nights" />
+
+    <div class="controls">
+      <button id="generate">Generate Verse</button>
+      <button id="variant" class="alt">Another One</button>
+      <button id="copy" class="alt">Copy</button>
+    </div>
+
+    <div class="output" id="output">Your verse will appear here.</div>
+
+    <div class="row">
+      <button id="tweet" class="alt">Share (Tweet)</button>
+      <a id="help" href="https://github.com/" target="_blank" class="alt">How to deploy</a>
+    </div>
+
+    <div class="small">Tip: try short topics like "grind", "money", or "revenge".</div>
+  </div>
+
+<script>
+const templates = [
+  "I'm {topic}, no sleep, just hustle til I top, broke today, tomorrow I can't stop.",
+  "They said I couldn't, now they hear my name — {topic} in my chest, I turned pain to fame.",
+  "Started from the bottom with a laptop and a dream, {topic} in my bars, now I'm chasin' the cream.",
+  "From the basement to the stage, {topic} in my veins, stackin' wins while they sleep on my name.",
+  "I wear the struggle like a chain, {topic} on the beat, turned my losses into plays and turned pain into pay.",
+  "Spit a verse 'bout {topic}, watch the crowd react, broke to boss overnight — that's a proven fact."
+];
+
+function sanitize(text){ return (text||'').trim().replace(/\s+/g,' '); }
+
+function generateVerse(topic) {
+  const t = templates[Math.floor(Math.random() * templates.length)];
+  const cleanTopic = topic ? topic : ['the grind','hustle','money','late nights'][Math.floor(Math.random()*4)];
+  return t.replace(/\{topic\}/g, cleanTopic);
+}
+
+const topicEl = document.getElementById('topic');
+const out = document.getElementById('output');
+const genBtn = document.getElementById('generate');
+const varBtn = document.getElementById('variant');
+const copyBtn = document.getElementById('copy');
+const tweetBtn = document.getElementById('tweet');
+
+function doGenerate(){
+  const topic = sanitize(topicEl.value);
+  out.textContent = generateVerse(topic);
+}
+
+genBtn.addEventListener('click', doGenerate);
+varBtn.addEventListener('click', doGenerate);
+
+copyBtn.addEventListener('click', ()=>{
+  if(!navigator.clipboard) return alert('Copy not supported here — select the text and press Ctrl+C');
+  navigator.clipboard.writeText(out.textContent).then(()=>{
+    copyBtn.textContent='Copied!';
+    setTimeout(()=>copyBtn.textContent='Copy',1200);
+  }).catch(()=>alert('Copy failed — try selecting and Ctrl+C'));
+});
+
+tweetBtn.addEventListener('click', ()=>{
+  const text = encodeURIComponent(out.textContent + ' — via BarBot');
+  window.open('https://twitter.com/intent/tweet?text=' + text, '_blank');
+});
+
+// generate one on load
+out.textContent = generateVerse('');
+</script>
+</body>
+</html>
